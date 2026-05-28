@@ -737,6 +737,12 @@ namespace DLG4::Units {
     //         })>, "Test Failed: cannot add Length to double");
     //      }
     //  };
+    class MoreTest {
+        void testmethod() {
+            Length x;
+            x.Native = 5.0;
+        }
+    };
 
 };
 
