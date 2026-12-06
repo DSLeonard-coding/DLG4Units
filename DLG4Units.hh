@@ -704,7 +704,42 @@ namespace DLG4::Units {
         return T::FromNative(static_cast<NativeType<T>>(a.Native) - static_cast<NativeType<T>>(b.Native));
     }
 
+    // --- Same-type helpers: T is a UnitTag type, and for ordering/ratio, a scalar one ---
+    template<typename T>
+    inline constexpr bool is_scalar_unit_v =
+        std::is_base_of_v<UnitTag, T> && !std::is_base_of_v<Length3Vec, T>;
 
+    // Comparison (scalar units only; a 3-vector has no ordering)
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator<(const T &a, const T &b) {
+        return static_cast<G4double>(a.Native) < static_cast<G4double>(b.Native);
+    }
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator>(const T &a, const T &b) { return b < a; }
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator<=(const T &a, const T &b) { return !(b < a); }
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator>=(const T &a, const T &b) { return !(a < b); }
+
+    // Equality works for every unit type, including Length3Vec
+    template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T>>>
+    inline bool operator==(const T &a, const T &b) {
+        return static_cast<NativeType<T>>(a.Native) == static_cast<NativeType<T>>(b.Native);
+    }
+    template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T>>>
+    inline bool operator!=(const T &a, const T &b) { return !(a == b); }
+
+    // Unary minus
+    template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T>>>
+    inline T operator-(const T &a) {
+        return T::FromNative(-static_cast<NativeType<T>>(a.Native));
+    }
+
+    // Ratio of two like quantities is a plain number
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline G4double operator/(const T &a, const T &b) {
+        return static_cast<G4double>(a.Native) / static_cast<G4double>(b.Native);
+    }
     using UnitlessG4Transform3D = G4Transform3D;
 
     template<typename T, typename = void>
