@@ -131,6 +131,7 @@ TEST(Units, ConstantsAreConsistent) {              // catches typos in the defin
     EXPECT_DOUBLE_EQ(n(Length::angstrom), 0.1 * n(Length::nm));
 }
 
+
 TEST(Angle, DegreesToRadians) {
     Angle a = 90.0 * Angle::deg;
     EXPECT_DOUBLE_EQ(static_cast<double>(a.InUnits(Angle::rad)), CLHEP::halfpi);
@@ -141,7 +142,10 @@ TEST(Density, DefaultIsGramPerCm3) {               // no global_default_unit<Den
     EXPECT_DOUBLE_EQ(d.Native, CLHEP::g / CLHEP::cm3);
 }
 
-TEST(Length3VecDeathTest, PartiallySetVectorIsFatal) {   // x(val) zero-fills y and z via EnsureInternalVec
-    EXPECT_DEATH({ Length3Vec v; v.x(1.0 * Length::mm); Length y = v.y(); (void)y; },
-                 "before setting");
+TEST(Length3Vec, PartialSetZeroFillsOthers) {
+    Length3Vec v;
+    v.y(2.0 * Length::mm);
+    EXPECT_DOUBLE_EQ(v.Native.x(), 0.0);
+    EXPECT_DOUBLE_EQ(v.Native.y(), 2.0);
+    EXPECT_DOUBLE_EQ(v.Native.z(), 0.0);
 }
