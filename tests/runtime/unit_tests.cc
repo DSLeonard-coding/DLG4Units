@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include <sstream>
-#include "DLG4Units.hh"
+#include "DLG4/DLG4Units.hh"
 using namespace DLG4::Units;
 
 namespace {

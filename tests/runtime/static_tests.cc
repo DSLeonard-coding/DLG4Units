@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <type_traits>
 #include <utility>
-#include "DLG4Units.hh"
+#include "DLG4/DLG4Units.hh"
 using namespace DLG4::Units;
 
 // One line per check; failures show up as failed tests, not build errors.
