@@ -72,6 +72,8 @@ namespace DLG4::Units {
     inline G4double global_default_unit<Units::Length3Vec> = CLHEP::mm;
     template<>
     inline G4double global_default_unit<Units::Angle> = CLHEP::radian;
+    template<>
+    inline G4double global_default_unit<Units::Density> = CLHEP::g / CLHEP::cm3;
     /**
      * Effectively a property setter for units
      */
