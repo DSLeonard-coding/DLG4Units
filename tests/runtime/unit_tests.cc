@@ -104,3 +104,44 @@ TEST(Length3Vec, AddSubtract) {
 TEST(Length3Vec, NativeIsNotACopyableProxy) {      // see below: static case instead
     SUCCEED();
 }
+
+TEST(Length, CopyDoesNotAliasOriginal) {           // proxies must rebind to the copy
+    Length a = 3.0 * Length::mm;
+    Length b = a;
+    b.InUnits(Length::mm) = 9.0;
+    EXPECT_DOUBLE_EQ(mm(a), 3.0);
+    EXPECT_DOUBLE_EQ(mm(b), 9.0);
+}
+
+TEST(Length3Vec, CopyDoesNotAliasOriginal) {
+    Length3Vec a(1, 2, 3, Length::mm);
+    Length3Vec b = a;
+    b.x(7.0 * Length::mm);
+    EXPECT_DOUBLE_EQ(a.Native.x(), 1.0);
+    EXPECT_DOUBLE_EQ(b.Native.x(), 7.0);
+}
+
+TEST(Units, ConstantsAreConsistent) {              // catches typos in the definition table
+    auto n = [](const Length &l) { return static_cast<double>(l.Native); };
+    EXPECT_DOUBLE_EQ(n(Length::inch), 25.4);
+    EXPECT_DOUBLE_EQ(n(Length::foot), 12 * n(Length::inch));
+    EXPECT_DOUBLE_EQ(n(Length::mil),  n(Length::inch) / 1000);
+    EXPECT_DOUBLE_EQ(n(Length::m),    1000 * n(Length::mm));
+    EXPECT_DOUBLE_EQ(n(Length::pm),   1e-12 * n(Length::m));
+    EXPECT_DOUBLE_EQ(n(Length::angstrom), 0.1 * n(Length::nm));
+}
+
+TEST(Angle, DegreesToRadians) {
+    Angle a = 90.0 * Angle::deg;
+    EXPECT_DOUBLE_EQ(static_cast<double>(a.InUnits(Angle::rad)), CLHEP::halfpi);
+}
+
+TEST(Density, DefaultIsGramPerCm3) {               // no global_default_unit<Density> specialization
+    Density d;
+    EXPECT_DOUBLE_EQ(d.Native, CLHEP::g / CLHEP::cm3);
+}
+
+TEST(Length3VecDeathTest, PartiallySetVectorIsFatal) {   // x(val) zero-fills y and z via EnsureInternalVec
+    EXPECT_DEATH({ Length3Vec v; v.x(1.0 * Length::mm); Length y = v.y(); (void)y; },
+                 "before setting");
+}
