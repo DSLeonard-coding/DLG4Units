@@ -103,7 +103,7 @@ DLG4::Units : Type-safe units for Geant4.</h1>
 <p>&zwj;!! No accidental mixing values and units. These are type-safe, non-implicitly convertible units/measures. Now with a full testing suite. </p>
 </blockquote>
 </blockquote>
-<p>The <a href="https://www.github.com/DSLeonard-coding/DLG4Units">repo is linked here</a>.</p>
+<p>The <a href="https://www.github.com/DSLeonard-coding/DLG4Units">repo is linked here</a>. The <a href="https://dsleonard-coding.github.io/DLG4Units/index.html">doxygen page is here</a>.</p>
 <p>Originally built for <a href="https:://dsleonard-coding.github.io:VolumeBuilders">DLG4::VolumeBuilders</a></p>
 <h2><a class="anchor" id="autotoc_md1"></a>
 Installation</h2>
@@ -118,7 +118,7 @@ Installation</h2>
 <p>Or use <a href="https://www.github.com/DSLeonard-coding/VBDemo">VBDemo</a> to start your project with <a href="https://www.github.com/DSLeonard-coding/DLG4GeoModules">DLG4::GeoModules</a>, <a href="https://www.github.com/DSLeonard-coding/VolumeBuilders">DLG4::VolumeBuilders</a> and <a class="el" href="namespaceDLG4_1_1Units.html" title="Everything in the type-safe units library lives here.">DLG4::Units</a> already wired in, as well a modular <a href="https://www.github.com/DSLeonard-coding/CSP">CSP-based framework</a> where you can swap out your forks of parts from the top just by changing a URL in your project manifest: <code>package-sources.cmake</code></p>
 <h2><a class="anchor" id="autotoc_md2"></a>
 Motivation:</h2>
-<p>In Geant4 you cannot distinguish between a length and a unitless value. You can multiply mm * mm and treat that as a length. You can have the Native number 12 and treat that as a length. At some low level the computer only knows numbers but we can do better at the API and avoid these bugs. For positive values, a Unit Length is the same a Length. And in VB a Length is in fact(derives from) a Unit&lt;Length&gt; !! Unitless doubles are things that multiply lengths to describe other lengths in reference to that Unit&lt;Length&gt;. The result is also a Unit&lt;Lenght&gt;.</p>
+<p>In Geant4 you cannot distinguish between a length and a unitless value. You can multiply mm * mm and treat that as a length. You can have the Native number 12 and treat that as a length. At some low level the computer only knows numbers but we can do better at the API and avoid these bugs. For positive values, a unit Length is the same as Length. Unitless doubles are things that multiply a Length to describe other lengths in reference to that Length. The result is also a Length.</p>
 <h2><a class="anchor" id="autotoc_md3"></a>
 Usage:</h2>
 <h3><a class="anchor" id="autotoc_md4"></a>
@@ -138,9 +138,9 @@ Setting a Dimensioned length:</h3>
 <div class="ttc" id="anamespaceDLG4_1_1Units_html"><div class="ttname"><a href="namespaceDLG4_1_1Units.html">DLG4::Units</a></div><div class="ttdoc">Everything in the type-safe units library lives here.</div><div class="ttdef"><b>Definition</b> <a href="DLG4Units_8hh_source.html#l00054">DLG4Units.hh:54</a></div></div>
 </div><!-- fragment --> <h3><a class="anchor" id="autotoc_md5"></a>
 ----------—THE SAFETY  NET ----------------—</h3>
-<div class="fragment"><div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> x = 5.0 * Length::mm;    <span class="comment">// No different from Geant syntax! but we used a typed unit (not double) !!</span></div>
-<div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> y = (5.0   +  x ) * Length::mm;     <span class="comment">// ******* THIS WON&#39;T COMPILE!!!  x is ALREADY A LENGHT!!!!********</span></div>
-<div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> y = x * Length::m;   <span class="comment">//   Even this won&#39;t.  Even if we later support this multiplication, it wouldn&#39;t assign to a Length.</span></div>
+<div class="fragment"><div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> x = 5.0 * Length::mm;    </div>
+<div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> y = (5.0   +  x ) * Length::mm;     <span class="comment">// ******* THIS WON&#39;T COMPILE!!!  x is ALREADY A LENGTH!!!!********</span></div>
+<div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> y = x * Length::m;   <span class="comment">//   Even this won&#39;t.  Because an area (not supported anyway) is not a length!</span></div>
 </div><!-- fragment --><h3><a class="anchor" id="autotoc_md6"></a>
 Setting with Native/legacy/system values:</h3>
 <p>You can still define a Length in system units in any of these explicit ways, ordered by preference: </p><div class="fragment"><div class="line"><a class="code hl_class" href="classDLG4_1_1Units_1_1Length.html">Length</a> x = some_geant_double * Length::native;      <span class="comment">// best for initialization.</span></div>
@@ -161,11 +161,12 @@ Retrieving Values in designated units:</h3>
 Retrieving/Passing Values as/to system units:</h3>
 <p>for the same x as above: </p><div class="fragment"><div class="line">G4Box* box = <span class="keyword">new</span> G4Box(<span class="stringliteral">&quot;MyBox&quot;</span>, x.<a class="code hl_variable" href="classDLG4_1_1Units_1_1UnitBase.html#a662c56db284732eb6dd570fd8598cfcf">Native</a>, x.<a class="code hl_variable" href="classDLG4_1_1Units_1_1UnitBase.html#a662c56db284732eb6dd570fd8598cfcf">Native</a>, x.<a class="code hl_variable" href="classDLG4_1_1Units_1_1UnitBase.html#a662c56db284732eb6dd570fd8598cfcf">Native</a>);</div>
 </div><!-- fragment --><p> That's it, and again you almost cannot mess this up. If you try to pass x, it will fail. You'd have to intentionally use x.InUnits(...) to mess it up.</p>
-<p>To pass litteral values inline directly, you can of course just revert to CLHEP or use Native: </p><div class="fragment"><div class="line">G4Box* box = new G4Box(&quot;MyBox&quot;, 3.0 * CLHEP::mm, </div>
+<p>To pass literal values in-line directly, you can of course just revert to CLHEP or use Native: </p><div class="fragment"><div class="line">G4Box* box = new G4Box(&quot;MyBox&quot;, 3.0 * CLHEP::mm, </div>
 <div class="line">                                3.0 * Length::mm.Native, </div>
 <div class="line">                                (someLength + 3.0 * Length::mm).Native</div>
 <div class="line">                              );</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md9"></a>
+</div><!-- fragment --><p> Length::mm is just a predefined Length with a Native value that represents a mm, and .Native works on these like any other Length.</p>
+<h3><a class="anchor" id="autotoc_md9"></a>
 No auto</h3>
 <p>THIS DOES NOT WORK: </p><div class="fragment"><div class="line">x = 5.0 * Length::mm;</div>
 <div class="line">auto y = x.InUnits(length::cm);  //  WILL NOT COMPILE</div>
@@ -181,7 +182,7 @@ Avoiding CLHEP units</h3>
 </div><!-- fragment --><p> And this is why using CLHEP will lead to bugs. The type safe system is only safe if you use it. Type .Native only when needed, and never use CLHEP units.</p>
 <h3><a class="anchor" id="autotoc_md12"></a>
 Vectors</h3>
-<p>The Length3Vec behaves almost exactly the same. It provides standard G4ThreeVector through .Native , including access through the obj.Native vector, the obj.Native.x() double element, obj.x().Native double element, or obj.x() Length. It is typed and can be multiplied with doubles. It has a few extra convenience constructors that are self explanitory. One difference is that the units used for Length3Vec are Length not Length3Vec. While the latter is mathemtically possible and could be supported, it isn't presently. Length is typically more idiomatic. <br  />
+<p>The Length3Vec behaves almost exactly the same. It provides standard G4ThreeVector through .Native , including access through the obj.Native vector, the obj.Native.x() double element, obj.x().Native double element, or obj.x() Length. It is typed and can be multiplied with doubles. It has a few extra convenience constructors that are self-explanatory. One difference is that the units used for Length3Vec are Length not Length3Vec. While the latter is mathemtically possible and could be supported, it isn't presently. Length is typically more idiomatic. <br  />
 </p>
 <h3><a class="anchor" id="autotoc_md13"></a>
 Other Units, Density, Angle, etc...</h3>
@@ -190,10 +191,10 @@ Other Units, Density, Angle, etc...</h3>
 </p>
 <h2><a class="anchor" id="autotoc_md14"></a>
 Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo</h2>
-<p>The DLG4 series geometry sim packages based on <a href="https://dsleonard-coding.github.io/VolumeBuilders/md_GeoModules_2GeoModulesREADME.html">DLG4::GeoModules</a> use centralized "context" variables for position interfacing. While these can use any variables, they are being migrated to DLG4Units because this is a prime example of where confusion happens. Does can_top_cm mean it was multiplied by CLHEP::cm, or it means the value of 5 that is holds means 5 cm (ie should be multiplied by CLHEP::cm)? It was defined elsewhere. To get can_top_mm from from can_top I divide by CLHEP::mm? (Yes, but easy to mess up). There is no confusion with DLG4Units. If you need the geant native you just take .Native. If you need a value in units of cm you take .InUnits(Length::cm).</p>
+<p>The DLG4 series geometry sim packages based on <a href="https://dsleonard-coding.github.io/VolumeBuilders/md_GeoModules_2GeoModulesREADME.html">DLG4::GeoModules</a> use centralized "context" variables for position interfacing. While these can use any variables, they are being migrated to DLG4Units because this is a prime example of where confusion happens. Does can_top_cm mean it was multiplied by CLHEP::cm, or it means the value of 5 that it holds implies 5 cm (ie should be multiplied by CLHEP::cm)? (Those are not the same thing). It was defined elsewhere so you may not know. To get can_top_mm from can_top I divide by CLHEP::mm? (Yes, but easy to mess up). There is no confusion with DLG4Units. If you need the geant native you just take .Native. If you need a value in units of cm you take .InUnits(Length::cm). You will always get what you ask for.</p>
 <h2><a class="anchor" id="autotoc_md15"></a>
 Usage in VolumeBuilders</h2>
-<p>DLG4::VolumeBuilders takes units and values natively and distinguishes them, so no .Native use is needed except for direct geant calls. If you're working with raw numbers and default units of mm, you will just need to translate shared (context/global) values with .InDefaultUnits after setting your the default for your local method. Shared variables can be of type Length and used in either VB or traditional code. </p>
+<p>DLG4::VolumeBuilders takes units and values natively and distinguishes them, so no .Native use is needed except for direct geant calls. If you're working with raw numbers and default units of mm, you will just need to translate shared (context/global) values with .InDefaultUnits after setting the default for your local method. Shared variables can be of type Length and used in either VB or traditional code. </p>
 </div></div><!-- PageDoc -->
 </div><!-- contents -->
 <!-- start footer part -->
