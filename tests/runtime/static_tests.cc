@@ -34,3 +34,5 @@ STATIC_CHECK(Vec3NativeProxyNotCopyable,
     !std::is_copy_constructible_v<Plain<decltype(std::declval<Length3Vec&>().Native)>>)
 STATIC_CHECK(MassOverVolumeIsDensity,
     std::is_same_v<decltype(std::declval<Mass>() / std::declval<Volume>()), Density>)
+STATIC_CHECK(ConstInUnitsNotAssignable,
+    !std::is_assignable_v<decltype(std::declval<const Length&>().InUnits(Length::mm)), double>)

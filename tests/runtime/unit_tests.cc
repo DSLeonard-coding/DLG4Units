@@ -71,10 +71,6 @@ TEST(Length, ZeroTimesScalar) {                    // fails until CheckUnit -> C
     EXPECT_DOUBLE_EQ(mm(w), 0.0);
 }
 
-TEST(Length, ConstUnitCannotBeMutated) {           // fails until const overload added
-    Length::mm.InUnits(Length::m) = 5.0;
-    EXPECT_DOUBLE_EQ(mm(Length::mm), 1.0);
-}
 
 TEST(Volume, DefaultHonorsGlobalDefault) {         // fails: ctor hardcodes cm3
     SetGlobalDefaultUnit(Volume::L);
