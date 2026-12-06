@@ -1,3 +1,30 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+
+**Table of Contents**  *generated with [DocToc](https://github.com/ktechhub/doctoc)*
+
+<!---toc start-->
+
+* [DLG4::Units : Type-safe units for Geant4.](#dlg4units-type-safe-units-for-geant4-)
+  * [Installation](#installation)
+  * [Motivation:](#motivation)
+  * [Usage:](#usage)
+    * [Setting a Dimensioned length:](#setting-a-dimensioned-length)
+    * [-------------THE SAFETY  NET -------------------](#the-safety-net-)
+    * [Setting with Native/legacy/system values:](#setting-with-nativelegacysystem-values)
+    * [Retrieving Values in designated units:](#retrieving-values-in-designated-units)
+    * [Retrieving/Passing Values as/to system units:](#retrievingpassing-values-asto-system-units)
+    * [No auto](#no-auto)
+    * [Type safety:](#type-safety)
+    * [Avoiding CLHEP units](#avoiding-clhep-units)
+    * [Vectors](#vectors)
+    * [Other Units, Density, Angle, etc...](#other-units-density-angle-etc-)
+  * [Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo](#usage-in-dlg4geomoduleshpgesimdlg4modusimvbdemo)
+  * [Usage in VolumeBuilders](#usage-in-volumebuilders)
+
+<!---toc end-->
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 **Table of Contents**  *generated with [DocToc](https://github.com/ktechhub/doctoc)*
 
@@ -15,26 +42,6 @@ The [doxygen page is here](https://dsleonard-coding.github.io/DLG4Units/index.ht
 Originally built for [DLG4::VolumeBuilders](https:://dsleonard-coding.github.io:VolumeBuilders)
 
 
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-
-- [Installation](#installation)
-- [Motivation:](#motivation)
-- [Usage:](#usage)
-  - [Setting a Dimensioned length:](#setting-a-dimensioned-length)
-  - [-------------THE SAFETY  NET -------------------](#-------------the-safety--net--------------------)
-  - [Setting with Native/legacy/system values:](#setting-with-nativelegacysystem-values)
-  - [Retrieving Values in designated units:](#retrieving-values-in-designated-units)
-  - [Retrieving/Passing Values as/to system units:](#retrievingpassing-values-asto-system-units)
-  - [No auto](#no-auto)
-  - [Type safety:](#type-safety)
-  - [Avoiding CLHEP units](#avoiding-clhep-units)
-  - [Vectors](#vectors)
-  - [Other Units, Density, Angle, etc...](#other-units-density-angle-etc)
-- [Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo](#usage-in-dlg4geomoduleshpgesimdlg4modusimvbdemo)
-- [Usage in VolumeBuilders](#usage-in-volumebuilders)
-
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 
