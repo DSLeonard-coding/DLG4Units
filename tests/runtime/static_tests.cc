@@ -1,0 +1,36 @@
+#include <gtest/gtest.h>
+#include <type_traits>
+#include <utility>
+#include "DLG4Units.hh"
+using namespace DLG4::Units;
+
+// One line per check; failures show up as failed tests, not build errors.
+#define STATIC_CHECK(name, ...)                         \
+TEST(StaticChecks, name) {                          \
+constexpr bool ok = (__VA_ARGS__);              \
+EXPECT_TRUE(ok) << #__VA_ARGS__;                \
+}
+
+template<class A, class B, class = void> struct can_add : std::false_type {};
+template<class A, class B>
+struct can_add<A, B, std::void_t<decltype(std::declval<A>() + std::declval<B>())>> : std::true_type {};
+
+template<class A, class B, class = void> struct can_mul : std::false_type {};
+template<class A, class B>
+struct can_mul<A, B, std::void_t<decltype(std::declval<A>() * std::declval<B>())>> : std::true_type {};
+
+template<class P> using Plain = std::remove_reference_t<P>;
+
+STATIC_CHECK(NoLengthPlusMass,   !can_add<Length, Mass>::value)
+STATIC_CHECK(NoLengthPlusDouble, !can_add<Length, double>::value)
+STATIC_CHECK(LengthPlusLength,    can_add<Length, Length>::value)
+STATIC_CHECK(NoLengthTimesLength,!can_mul<Length, Length>::value)
+STATIC_CHECK(DoubleTimesLength,   can_mul<double, Length>::value)
+STATIC_CHECK(NoImplicitFromDouble, !std::is_convertible_v<double, Length>)
+STATIC_CHECK(NoPublicCtorFromDouble, !std::is_constructible_v<Length, double>)
+STATIC_CHECK(NativeProxyNotCopyable,
+    !std::is_copy_constructible_v<Plain<decltype(std::declval<Length&>().Native)>>)
+STATIC_CHECK(Vec3NativeProxyNotCopyable,
+    !std::is_copy_constructible_v<Plain<decltype(std::declval<Length3Vec&>().Native)>>)
+STATIC_CHECK(MassOverVolumeIsDensity,
+    std::is_same_v<decltype(std::declval<Mass>() / std::declval<Volume>()), Density>)
