@@ -43,7 +43,7 @@ DOXYFILE_ENCODING      = UTF-8
 # title of most generated pages and in a few other places.
 # The default value is: My Project.
 
-PROJECT_NAME           = "DLG4::VolumeBuilders"
+PROJECT_NAME           = "DLG4::Units"
 
 # The PROJECT_NUMBER tag can be used to enter a project or revision number. This
 # could be handy for archiving the generated documentation or if some version
@@ -55,7 +55,7 @@ PROJECT_NUMBER         =
 # for a project that appears at the top of each page and should give viewer a
 # quick idea about the purpose of the project. Keep the description short.
 
-PROJECT_BRIEF          =  A fluent interface for Geant4 geometry definition.
+PROJECT_BRIEF          =  Type-safe Units for Geant4
 
 # With the PROJECT_LOGO tag one can specify a logo or an icon that is included
 # in the documentation. The maximum height of the logo should not exceed 55
@@ -519,7 +519,7 @@ TIMESTAMP              = NO
 # normally produced when WARNINGS is set to YES.
 # The default value is: NO.
 
-EXTRACT_ALL            = Yes
+EXTRACT_ALL            = No
 
 # If the EXTRACT_PRIVATE tag is set to YES, all private members of a class will
 # be included in the documentation.
@@ -583,7 +583,7 @@ RESOLVE_UNNAMED_PARAMS = YES
 # section is generated. This option has no effect if EXTRACT_ALL is enabled.
 # The default value is: NO.
 
-HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_MEMBERS     = YES
 
 # If the HIDE_UNDOC_CLASSES tag is set to YES, doxygen will hide all
 # undocumented classes that are normally visible in the class hierarchy. If set
@@ -592,7 +592,7 @@ HIDE_UNDOC_MEMBERS     = NO
 # if EXTRACT_ALL is enabled.
 # The default value is: NO.
 
-HIDE_UNDOC_CLASSES     = NO
+HIDE_UNDOC_CLASSES     = YES
 
 # If the HIDE_FRIEND_COMPOUNDS tag is set to YES, doxygen will hide all friend
 # declarations. If set to NO, these declarations will be included in the
@@ -637,7 +637,7 @@ CASE_SENSE_NAMES       = SYSTEM
 # scope will be hidden.
 # The default value is: NO.
 
-STRIP_SCOPE_NAMES = DLG4::VolumeBuilders::
+STRIP_SCOPE_NAMES = DLG4::Units::
 HIDE_SCOPE_NAMES       = YES
 
 # If the HIDE_COMPOUND_REFERENCE tag is set to NO (default) then doxygen will
@@ -945,13 +945,13 @@ WARN_LOGFILE           =
 # spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
 # Note: If this tag is empty the current directory is searched.
 
-INPUT                  =  ./src \
+INPUT                  =  ./include \
 ./README.md \
 EXTRACT_PRIVATE       = NO
 HIDE_UNDOC_MEMBERS    = YES
-EXCLUDE_SYMBOLS       = *Proxy *Evaluator *ExpressionToken DLG4::Units::detail* \
+EXCLUDE_SYMBOLS       = *Proxy *Evaluator *Proxy *ExpressionToken DLG4::Units::detail* \
                         DLG4::Units::UnitOrValue DLG4::Units::is_valid_expr \
-                        DLG4::Units::is_invalid_expression
+                        DLG4::Units::is_invalid_expression UnitProperties_
 
 
 # This tag can be used to specify the character encoding of the source files
@@ -2490,7 +2490,7 @@ TAGFILES               =
 # tag file that is based on the input files it reads. See section "Linking to
 # external documentation" for more information about the usage of tag files.
 
-GENERATE_TAGFILE       = VolumeBuilders.tag
+GENERATE_TAGFILE       = DLG4Units.tag
 
 # If the ALLEXTERNALS tag is set to YES, all external classes and namespaces
 # will be listed in the class and namespace index. If set to NO, only the
