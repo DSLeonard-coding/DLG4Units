@@ -591,8 +591,7 @@ namespace DLG4::Units {
         Length default_length_{Length::native};
 
     private:
-        Length3Vec(G4double value) {
-        }
+
 
         // Helper to ensure the optional is initialized before we write to it
         G4ThreeVector &EnsureInternalVec() {
