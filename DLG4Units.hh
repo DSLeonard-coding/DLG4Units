@@ -134,6 +134,23 @@ namespace DLG4::Units {
             }
         };
 
+        // Read-only twin of Evaluator: reads only, no operator=, no operator>>.
+        struct ConstEvaluator {
+            const UnitBase &parent;
+            G4double scale;
+
+            ConstEvaluator(const UnitBase &p, G4double s) : parent(p), scale(s) {}
+            ConstEvaluator(const ConstEvaluator &) = delete;
+            ConstEvaluator(ConstEvaluator &&) = delete;
+            ConstEvaluator &operator=(const ConstEvaluator &) = delete;
+            ConstEvaluator &operator=(ConstEvaluator &&) = delete;
+
+            operator NativeType() const {
+                parent.CheckValue("ConstEvaluator");
+                return *(parent.NativeValue_) / scale;
+            }
+        };
+
         template<typename X>
         struct ScalableProxy {
             // A callable proxy, returns a temporary Evaluator that handles both get and set
@@ -157,15 +174,24 @@ namespace DLG4::Units {
             struct ExpressionToken {
                 mutable std::optional<Evaluator> storage;
             };
+            struct ConstExpressionToken {
+                mutable std::optional<ConstEvaluator> storage;
+            };
 
             // Called on the lvalue member:
             // This can be const or non-const, but it returns a temporary Evaluator rvalue.
             // Enables obj.InDefaultUnits = 20.0; // and...
             // double x = obj.InUnits(cm)
-            Evaluator &&operator()(const X &unit, const ExpressionToken &token = ExpressionToken{}) const {
-                // Initialize the evaluator directly on this call's private stack space
+            // Non-const proxy (non-const owner): read/write
+            Evaluator &&operator()(const X &unit, const ExpressionToken &token = ExpressionToken{}) {
                 token.storage.emplace(parent, unit.Native);
                 unit.CheckUnit("Evaluator");
+                return std::move(*token.storage);
+            }
+            // Const proxy (const owner, e.g. Length::mm): read-only
+            ConstEvaluator &&operator()(const X &unit, const ConstExpressionToken &token = ConstExpressionToken{}) const {
+                token.storage.emplace(static_cast<const UnitBase &>(parent), unit.Native);
+                unit.CheckUnit("ConstEvaluator");
                 return std::move(*token.storage);
             }
         };
@@ -359,7 +385,8 @@ namespace DLG4::Units {
         }
 
     public:
-        Volume() { NativeValue_ = CLHEP::cm3; };
+        Volume() { NativeValue_ = GetGlobalDefault().NativeValue_; };
+//        Volume() { NativeValue_ = CLHEP::cm3; };
 
         explicit Volume(double raw, Volume u)
             : UnitBase(raw, u) {
