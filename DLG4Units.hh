@@ -8,6 +8,7 @@
 #include "globals.hh"             // For G4Exception and G4double
 #include <CLHEP/Units/SystemOfUnits.h>
 #include <G4ThreeVector.hh>
+#include <G4Transform3D.hh>
 #include <optional>
 //#include <VolumeBuilderConfigs.hh>
 
@@ -663,13 +664,13 @@ namespace DLG4::Units {
     template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T> > >
     inline T operator+(const T &a, const T &b) {
         // Uses the protected constructor/FromNative to return a new dimensioned object
-        return T::FromNative(a.Native + b.Native);
+        return T::FromNative(static_cast<NativeType<T>>(a.Native) + static_cast<NativeType<T>>(b.Native));
     }
 
     // --- Subtraction: T - T (where T inherits from UnitTag) ---
     template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T> > >
     inline T operator-(const T &a, const T &b) {
-        return T::FromNative(a.Native - b.Native);
+        return T::FromNative(static_cast<NativeType<T>>(a.Native) - static_cast<NativeType<T>>(b.Native));
     }
 
 
