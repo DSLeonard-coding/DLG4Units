@@ -436,6 +436,9 @@ namespace DLG4::Units {
         // This proxy wraps the casts to give us direct .Native.x() methods.'
         struct NativeVectorProxy {
             Length3Vec &parent;
+            explicit NativeVectorProxy(Length3Vec &p) : parent(p) {}
+            NativeVectorProxy(const NativeVectorProxy &) = delete;
+            NativeVectorProxy(NativeVectorProxy &&) = delete;
 
             void operator=(const G4ThreeVector &val) { parent.NativeValue_ = val; }
 
