@@ -621,8 +621,7 @@ namespace DLG4::Units {
         G4double val;
 
         UnitOrValue(const UnitBase<T, NativeType> &u)
-            : val(u.Native) { u.CheckUnit("UnitOrValue"); }
-
+            : val(u.Native) { u.CheckValue("UnitOrValue"); }
         // Catch any numeric value (int, float, etc.)
         template<typename Scalar, typename = std::enable_if_t<std::is_arithmetic_v<Scalar> > >
         UnitOrValue(Scalar d)
