@@ -61,12 +61,7 @@ namespace DLG4::Units {
     class Density;
     class Angle;
     class Length3Vec;
-    template<typename Dimension>
-    using Unit = UnitBase<Dimension, G4double>;
 
-    /// @copydoc DLG4::Units::Length3Vec
-    using Length3Vec = Length3Vec;
-    class ThreeVecDimensioner;
 
     /**
      * @brief The unit that `InDefaultUnits` and default-constructed objects use,
@@ -110,17 +105,18 @@ namespace DLG4::Units {
     template<>
     inline G4double global_default_unit<Units::Density> = CLHEP::g / CLHEP::cm3;
 
-    /**
-     * Effectively a property setter for units
-     */
+    //
+    // Effectively a property setter for units
+    //
     template<typename U, typename V>
     class UnitProperties_ {
     protected:
     };
 
-    /// Empty marker base. Lets the operators ask "is this one of ours?" via SFINAE.
+    // Empty marker base. Lets the operators ask "is this one of ours?" via SFINAE.
     struct UnitTag {
     };
+
 
     /**
      * @brief CRTP base shared by every quantity type.
@@ -638,11 +634,11 @@ namespace DLG4::Units {
 
     public:
         // Shadow the base class member variable
-        /// Raw G4ThreeVector in native units, with `.x()`, `.y()`, `.z()` shortcuts.
+        // Raw G4ThreeVector in native units, with `.x()`, `.y()`, `.z()` shortcuts.
         NativeVectorProxy Native{*this};
 
         // shadow Scalable Proxy to scale with a length, not a vector
-        /// Read or assign the whole vector in a given Length unit.
+        // Read or assign the whole vector in a given Length unit.
         ScalableProxy<Length> InUnits{*this};
 
         /// Makes an unset vector.
