@@ -1,4 +1,3 @@
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
 
 **Table of Contents**  *generated with [DocToc](https://github.com/ktechhub/doctoc)*
 
@@ -11,30 +10,29 @@ MIT License.
 >>    Now with a full testing suite.
 
 The [repo is linked here](https://www.github.com/DSLeonard-coding/DLG4Units).
+The [doxygen page is here](https://dsleonard-coding.github.io/DLG4Units/index.html).
 
 Originally built for [DLG4::VolumeBuilders](https:://dsleonard-coding.github.io:VolumeBuilders)
 
 
-<!---toc start-->
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
-* [DLG4::Units : Type-safe units for Geant4.](#dlg4units-type-safe-units-for-geant4-)
-  * [Installation](#installation)
-  * [Motivation:](#motivation)
-  * [Usage:](#usage)
-    * [Setting a Dimensioned length:](#setting-a-dimensioned-length)
-    * [-------------THE SAFETY  NET -------------------](#the-safety-net-)
-    * [Setting with Native/legacy/system values:](#setting-with-nativelegacysystem-values)
-    * [Retrieving Values in designated units:](#retrieving-values-in-designated-units)
-    * [Retrieving/Passing Values as/to system units:](#retrievingpassing-values-asto-system-units)
-    * [No auto](#no-auto)
-    * [Type safety:](#type-safety)
-    * [Avoiding CLHEP units](#avoiding-clhep-units)
-    * [Vectors](#vectors)
-    * [Other Units, Density, Angle, etc...](#other-units-density-angle-etc-)
-  * [Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo](#usage-in-dlg4geomoduleshpgesimdlg4modusimvbdemo)
-  * [Usage in VolumeBuilders](#usage-in-volumebuilders)
-
-<!---toc end-->
+- [Installation](#installation)
+- [Motivation:](#motivation)
+- [Usage:](#usage)
+  - [Setting a Dimensioned length:](#setting-a-dimensioned-length)
+  - [-------------THE SAFETY  NET -------------------](#-------------the-safety--net--------------------)
+  - [Setting with Native/legacy/system values:](#setting-with-nativelegacysystem-values)
+  - [Retrieving Values in designated units:](#retrieving-values-in-designated-units)
+  - [Retrieving/Passing Values as/to system units:](#retrievingpassing-values-asto-system-units)
+  - [No auto](#no-auto)
+  - [Type safety:](#type-safety)
+  - [Avoiding CLHEP units](#avoiding-clhep-units)
+  - [Vectors](#vectors)
+  - [Other Units, Density, Angle, etc...](#other-units-density-angle-etc)
+- [Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo](#usage-in-dlg4geomoduleshpgesimdlg4modusimvbdemo)
+- [Usage in VolumeBuilders](#usage-in-volumebuilders)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
@@ -74,10 +72,9 @@ In Geant4 you cannot distinguish between a length and a unitless value.
 You can multiply mm * mm and treat that as a length. You can have the Native number 12 and
 treat that as a length.  At some low level the computer only knows numbers
 but we can do better at the API and avoid these bugs.
- For positive values, a Unit Length is the same a Length.
- And in VB  a Length is in fact(derives from) a Unit<Length>  !!
- Unitless doubles are things that multiply lengths to describe
- other lengths in reference to that Unit<Length>.   The result is also a Unit<Lenght>.
+ For positive values, a unit Length is the same as Length.
+Unitless doubles are things that multiply a Length to describe
+ other lengths in reference to that Length.   The result is also a Length.
 
  ## Usage:
  ### Setting a Dimensioned length:
@@ -95,9 +92,9 @@ but we can do better at the API and avoid these bugs.
  ```
  ### -------------THE SAFETY  NET -------------------
  ```cpp
- Length x = 5.0 * Length::mm;    // No different from Geant syntax! but we used a typed unit (not double) !!
- Length y = (5.0   +  x ) * Length::mm;     // ******* THIS WON'T COMPILE!!!  x is ALREADY A LENGHT!!!!********
- Length y = x * Length::m;   //   Even this won't.  Even if we later support this multiplication, it wouldn't assign to a Length.
+ Length x = 5.0 * Length::mm;    
+ Length y = (5.0   +  x ) * Length::mm;     // ******* THIS WON'T COMPILE!!!  x is ALREADY A LENGTH!!!!********
+ Length y = x * Length::m;   //   Even this won't.  Because an area (not supported anyway) is not a length!
  ```
 
  ### Setting with Native/legacy/system values:
@@ -133,13 +130,14 @@ G4Box* box = new G4Box("MyBox", x.Native, x.Native, x.Native);
  You'd have to intentionally use x.InUnits(...) to mess it up.
 
  
- To pass litteral values inline directly, you can of course just revert to CLHEP or use Native:
+ To pass literal values in-line directly, you can of course just revert to CLHEP or use Native:
 ```
 G4Box* box = new G4Box("MyBox", 3.0 * CLHEP::mm, 
                                 3.0 * Length::mm.Native, 
                                 (someLength + 3.0 * Length::mm).Native
                               );
 ```
+Length::mm is just a predefined Length with a Native value that represents a mm, and .Native works on these like any other Length.
 
  
 ### No auto
@@ -175,7 +173,7 @@ And this is why using CLHEP will lead to bugs.  The type safe system is only saf
 ### Vectors
 The Length3Vec behaves almost exactly the same.  It provides standard G4ThreeVector through .Native
 , including access through the obj.Native vector, the obj.Native.x()  double element, obj.x().Native double element, or obj.x()  Length.
-It is typed and can be multiplied with doubles.  It has a few extra convenience constructors that are self explanitory.  One difference is that the units used for Length3Vec are Length not Length3Vec. While the latter is mathemtically possible and could be supported, it isn't presently.  Length is typically more idiomatic.  
+It is typed and can be multiplied with doubles.  It has a few extra convenience constructors that are self-explanatory.  One difference is that the units used for Length3Vec are Length not Length3Vec. While the latter is mathemtically possible and could be supported, it isn't presently.  Length is typically more idiomatic.  
 
 ### Other Units, Density, Angle, etc...
 As well as Length, Density, Mass, Volume and Angle are implemented. Mass/Volume presently constructs a Density and some presets exist, specifically Density::g_per_cm3,Density::g_per_L, or equivalently, Density::mg_per_cm3.   This is clearly less useful as density is often something you just pass a value to geant nearly in place, without calculations, and CLHEP can be ok there, but it is useful to maintain clarity for non-local configuration variables, and is used by the VolumeBuilders CopyMaterial methods, where it did resolve confusion. 
@@ -184,12 +182,12 @@ Angle units are also implemented, but are maybe the least useful.  Even a G4Rota
 
 ## Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo
 
-The DLG4 series geometry sim packages based on [DLG4::GeoModules](https://dsleonard-coding.github.io/VolumeBuilders/md_GeoModules_2GeoModulesREADME.html) use centralized "context" variables for position interfacing.  While these can use any variables, they are being migrated to DLG4Units because this is a prime example of where confusion happens.  Does can_top_cm  mean it was multiplied by CLHEP::cm, or it means the value of 5 that is holds means 5 cm (ie should be multiplied by CLHEP::cm)? It was defined elsewhere.   To get can_top_mm  from from can_top I divide by CLHEP::mm?  (Yes, but easy to mess up).  There is no confusion with DLG4Units.  If you need the geant native you just take .Native.   If you need a value in units of cm you take .InUnits(Length::cm).
+The DLG4 series geometry sim packages based on [DLG4::GeoModules](https://dsleonard-coding.github.io/VolumeBuilders/md_GeoModules_2GeoModulesREADME.html) use centralized "context" variables for position interfacing.  While these can use any variables, they are being migrated to DLG4Units because this is a prime example of where confusion happens.  Does can_top_cm  mean it was multiplied by CLHEP::cm, or it means the value of 5 that it holds implies 5 cm (ie should be multiplied by CLHEP::cm)? (Those are not the same thing). It was defined elsewhere so you may not know.   To get can_top_mm  from can_top I divide by CLHEP::mm?  (Yes, but easy to mess up).  There is no confusion with DLG4Units.  If you need the geant native you just take .Native.   If you need a value in units of cm you take .InUnits(Length::cm).  You will always get what you ask for. 
  
 ## Usage in VolumeBuilders
 DLG4::VolumeBuilders takes units and values natively and distinguishes them, so no .Native use
 is needed except for direct geant calls.  If you're working with raw numbers and default units of mm, you will just
-need to translate shared (context/global) values with .InDefaultUnits after setting your the default for your local method.
+need to translate shared (context/global) values with .InDefaultUnits after setting the default for your local method.
 Shared variables can be of type Length and used in either VB or traditional code.
 
 

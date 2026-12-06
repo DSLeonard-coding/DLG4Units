@@ -5,4 +5,6 @@ package-lock.local.cmake
 .developing
 docs/latex/
 docs/html/
-#public/
+public/
+Testing/
+DLG4Units.tag
