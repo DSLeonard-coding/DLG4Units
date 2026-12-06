@@ -2,6 +2,19 @@
 
 **Table of Contents**  *generated with [DocToc](https://github.com/ktechhub/doctoc)*
 
+Created by D.S. Leonard on 5/10/26.
+MIT License.
+
+# DLG4::Units : Type-safe units for Geant4.
+>> !! No accidental mixing values and units.
+>>    These are type-safe, non-implicitly convertible units/measures.
+>>    Now with a full testing suite.
+
+The [repo is linked here](https://www.github.com/DSLeonard-coding/DLG4Units).
+
+Originally built for [DLG4::VolumeBuilders](https:://dsleonard-coding.github.io:VolumeBuilders)
+
+
 <!---toc start-->
 
 * [DLG4::Units : Type-safe units for Geant4.](#dlg4units-type-safe-units-for-geant4-)
@@ -25,17 +38,7 @@
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-Created by D.S. Leonard on 5/10/26.
-MIT License.
 
-
-# DLG4::Units : Type-safe units for Geant4.
->> !! No accidental mixing values and units.
->>    These are type-safe, non-implicitly convertible units/measures.
->>    Now with a full testing suite.
-
-Originally built for [DLG4::VolumeBuilders](https:://dsleonard-coding.github.io:VolumeBuilders)
 
 ## Installation
 This library is delivered as header-only inline/template code in a single file.  No special build system is required if you're using Geant4 and C++17 or higher.  Just copy the file to your include/DLG4 directory and do:
