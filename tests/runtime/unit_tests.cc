@@ -149,3 +149,33 @@ TEST(Length3Vec, PartialSetZeroFillsOthers) {
     EXPECT_DOUBLE_EQ(v.Native.y(), 2.0);
     EXPECT_DOUBLE_EQ(v.Native.z(), 0.0);
 }
+
+
+TEST(Length, DefaultUnitsReadWrite) {
+    Length z = 5.0 * Length::mm;
+    double a = z.InDefaultUnits;                 // default is mm
+    EXPECT_DOUBLE_EQ(a, 5.0);
+    z.InDefaultUnits = 10;
+    EXPECT_DOUBLE_EQ(mm(z), 10.0);
+}
+
+TEST(Length, NativeFromTemporary) {
+    double x = (5.0 * Length::cm).Native;
+    EXPECT_DOUBLE_EQ(x, 50.0);                   // native is mm
+}
+
+TEST(Length, FromNative) {
+    Length y = Length::FromNative(5.0);
+    EXPECT_DOUBLE_EQ(mm(y), 5.0);
+}
+
+template<class T> class ScalarUnit : public ::testing::Test {};
+using ScalarUnits = ::testing::Types<Length, Mass, Volume, Density, Angle>;
+TYPED_TEST_SUITE(ScalarUnit, ScalarUnits);
+
+TYPED_TEST(ScalarUnit, CopyDoesNotAlias) {
+    TypeParam a = TypeParam::GetGlobalDefault();
+    TypeParam b = a;
+    b.Native = 2.0 * static_cast<double>(a.Native);
+    EXPECT_NE(static_cast<double>(a.Native), static_cast<double>(b.Native));
+}

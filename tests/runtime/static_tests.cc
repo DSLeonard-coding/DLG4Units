@@ -54,3 +54,18 @@ STATIC_CHECK(LengthComparable,     can_lt<Length, Length>::value)
 STATIC_CHECK(LengthNegatable,      can_neg<Length>::value)
 STATIC_CHECK(LengthRatioIsScalar,  can_div<Length, Length>::value)
 STATIC_CHECK(NoLengthLessThanMass, !can_lt<Length, Mass>::value)   // should already pass
+
+
+template<class P> using Plain = std::remove_reference_t<P>;   // skip if already defined
+
+STATIC_CHECK(DefaultProxyNotCopyable,
+    !std::is_copy_constructible_v<Plain<decltype(std::declval<Length&>().InDefaultUnits)>>)
+STATIC_CHECK(DefaultProxyNotMovable,
+    !std::is_move_constructible_v<Plain<decltype(std::declval<Length&>().InDefaultUnits)>>)
+STATIC_CHECK(EvaluatorNotCopyable,
+    !std::is_copy_constructible_v<Plain<decltype(std::declval<Length&>().InUnits(Length::mm))>>)
+STATIC_CHECK(EvaluatorNotMovable,
+    !std::is_move_constructible_v<Plain<decltype(std::declval<Length&>().InUnits(Length::mm))>>)
+STATIC_CHECK(ConstEvaluatorNotMovable,
+    !std::is_move_constructible_v<Plain<decltype(std::declval<const Length&>().InUnits(Length::mm))>>)
+STATIC_CHECK(NoDoublePlusLength, !can_add<double, Length>::value)
