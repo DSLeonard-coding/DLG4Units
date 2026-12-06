@@ -3,3 +3,6 @@
 source-overrides.cmake
 package-lock.local.cmake
 .developing
+docs/latex/
+docs/html/
+public/
