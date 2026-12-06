@@ -1,18 +1,69 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+
+**Table of Contents**  *generated with [DocToc](https://github.com/ktechhub/doctoc)*
+
+<!---toc start-->
+
+* [DLG4::Units : Type-safe units for Geant4.](#dlg4units-type-safe-units-for-geant4-)
+  * [Installation](#installation)
+  * [Motivation:](#motivation)
+  * [Usage:](#usage)
+    * [Setting a Dimensioned length:](#setting-a-dimensioned-length)
+    * [-------------THE SAFETY  NET -------------------](#the-safety-net-)
+    * [Setting with Native/legacy/system values:](#setting-with-nativelegacysystem-values)
+    * [Retrieving Values in designated units:](#retrieving-values-in-designated-units)
+    * [Retrieving/Passing Values as/to system units:](#retrievingpassing-values-asto-system-units)
+    * [No auto](#no-auto)
+    * [Type safety:](#type-safety)
+    * [Avoiding CLHEP units](#avoiding-clhep-units)
+    * [Vectors](#vectors)
+    * [Other Units, Density, Angle, etc...](#other-units-density-angle-etc-)
+  * [Usage in DLG4::GeoModules/HpgeSim/DLG4::ModuSim/VBDemo](#usage-in-dlg4geomoduleshpgesimdlg4modusimvbdemo)
+  * [Usage in VolumeBuilders](#usage-in-volumebuilders)
+
+<!---toc end-->
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 Created by D.S. Leonard on 5/10/26.
 MIT License.
 
 
-# Type-safe units for Geant4.
+# DLG4::Units : Type-safe units for Geant4.
 >> !! No accidental mixing values and units.
 >>    These are type-safe, non-implicitly convertible units/measures.
+>>    Now with a full testing suite.
 
 Originally built for [DLG4::VolumeBuilders](https:://dsleonard-coding.github.io:VolumeBuilders)
 
 ## Installation
-This library is delievered as header-only inline/template code in a single file.  No special build system is required.  Just copy the file to your include directory and do:
+This library is delivered as header-only inline/template code in a single file.  No special build system is required if you're using Geant4 and C++17 or higher.  Just copy the file to your include/DLG4 directory and do:
 ```
-#include "DLG4Units.hh"
+#include "DLG4/DLG4Units.hh"
 ```
+But you can also include using add_subdirectory or with CSP
+```
+wget -qO- https://raw.githubusercontent.com/DSLeonard-coding/CSP/master/install.sh | sh && . "$HOME/.local/bin/env"
+```
+then in CMakeLists.txt:
+```
+include(cmake/CSP/CSP.cmake)
+csp_add_project(DLG4Units https://www.github.com/DSLeonard-coding/DLG4Units master)
+target_link_libraries(YOUR_TARGET PRIVATE DLG4::Units)
+```
+then use:
+```
+#include "DLG4/DLG4Units.hh"
+```
+The included CMakeLists.txt builds the tests and uses DSLeonard-cmake includes to bring
+Geant4 along for the ride, so it also serves as a good build template. To use that you need to copy the setup file:
+```bash
+cp DLG4ModuSim_setup_general.sh ~/
+```
+And edit it to point to your Geant4 installation first.
+
+Or use [VBDemo](https://www.github.com/DSLeonard-coding/VBDemo) to start your project with [DLG4::GeoModules](https://www.github.com/DSLeonard-coding/DLG4GeoModules), [DLG4::VolumeBuilders](https://www.github.com/DSLeonard-coding/VolumeBuilders) and  DLG4::Units already wired in, as well a modular [CSP-based framework](https://www.github.com/DSLeonard-coding/CSP) where you can swap out your forks of parts from the top just by changing a URL in your project manifest:  `package-sources.cmake`
+
 
 ## Motivation:
 In Geant4 you cannot distinguish between a length and a unitless value.
@@ -120,7 +171,7 @@ And this is why using CLHEP will lead to bugs.  The type safe system is only saf
 ### Vectors
 The Length3Vec behaves almost exactly the same.  It provides standard G4ThreeVector through .Native
 , including access through the obj.Native vector, the obj.Native.x()  double element, obj.x().Native double element, or obj.x()  Length.
-It is typed and can be multiplied with doubles.  It has a few extra convenience constructors that are self explanitory.  One difference is that the units used for Length3Vec are Length not Length3Vec. While the later is mathemtically possible and could be supported, it isn't presently.  Length is typically more idiomatic.  
+It is typed and can be multiplied with doubles.  It has a few extra convenience constructors that are self explanitory.  One difference is that the units used for Length3Vec are Length not Length3Vec. While the latter is mathemtically possible and could be supported, it isn't presently.  Length is typically more idiomatic.  
 
 ### Other Units, Density, Angle, etc...
 As well as Length, Density, Mass, Volume and Angle are implemented. Mass/Volume presently constructs a Density and some presets exist, specifically Density::g_per_cm3,Density::g_per_L, or equivalently, Density::mg_per_cm3.   This is clearly less useful as density is often something you just pass a value to geant nearly in place, without calculations, and CLHEP can be ok there, but it is useful to maintain clarity for non-local configuration variables, and is used by the VolumeBuilders CopyMaterial methods, where it did resolve confusion. 

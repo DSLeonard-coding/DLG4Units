@@ -1,3 +1,4 @@
+// DLG4Unit unit tests, D.S. Leonard, 2026, MIT
 #include <gtest/gtest.h>
 #include <type_traits>
 #include <utility>
