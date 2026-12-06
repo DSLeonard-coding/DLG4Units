@@ -25,7 +25,6 @@
 
 // TODO, doxygen all this.
 
-namespace VB = DLG4::VolumeBuilders;
 
 namespace DLG4::Units {
     template<typename T, class NativeType>
