@@ -5,6 +5,5 @@ package-lock.local.cmake
 .developing
 docs/latex/
 docs/html/
-public/
 Testing/
 DLG4Units.tag
