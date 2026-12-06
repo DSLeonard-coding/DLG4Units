@@ -8,6 +8,7 @@
 #include "globals.hh"             // For G4Exception and G4double
 #include <CLHEP/Units/SystemOfUnits.h>
 #include <G4ThreeVector.hh>
+#include <G4Transform3D.hh>
 #include <optional>
 //#include <VolumeBuilderConfigs.hh>
 
@@ -25,7 +26,6 @@
 
 // TODO, doxygen all this.
 
-namespace VB = DLG4::VolumeBuilders;
 
 namespace DLG4::Units {
     template<typename T, class NativeType>
@@ -72,6 +72,8 @@ namespace DLG4::Units {
     inline G4double global_default_unit<Units::Length3Vec> = CLHEP::mm;
     template<>
     inline G4double global_default_unit<Units::Angle> = CLHEP::radian;
+    template<>
+    inline G4double global_default_unit<Units::Density> = CLHEP::g / CLHEP::cm3;
     /**
      * Effectively a property setter for units
      */
@@ -134,6 +136,23 @@ namespace DLG4::Units {
             }
         };
 
+        // Read-only twin of Evaluator: reads only, no operator=, no operator>>.
+        struct ConstEvaluator {
+            const UnitBase &parent;
+            G4double scale;
+
+            ConstEvaluator(const UnitBase &p, G4double s) : parent(p), scale(s) {}
+            ConstEvaluator(const ConstEvaluator &) = delete;
+            ConstEvaluator(ConstEvaluator &&) = delete;
+            ConstEvaluator &operator=(const ConstEvaluator &) = delete;
+            ConstEvaluator &operator=(ConstEvaluator &&) = delete;
+
+            operator NativeType() const {
+                parent.CheckValue("ConstEvaluator");
+                return *(parent.NativeValue_) / scale;
+            }
+        };
+
         template<typename X>
         struct ScalableProxy {
             // A callable proxy, returns a temporary Evaluator that handles both get and set
@@ -157,15 +176,24 @@ namespace DLG4::Units {
             struct ExpressionToken {
                 mutable std::optional<Evaluator> storage;
             };
+            struct ConstExpressionToken {
+                mutable std::optional<ConstEvaluator> storage;
+            };
 
             // Called on the lvalue member:
             // This can be const or non-const, but it returns a temporary Evaluator rvalue.
             // Enables obj.InDefaultUnits = 20.0; // and...
             // double x = obj.InUnits(cm)
-            Evaluator &&operator()(const X &unit, const ExpressionToken &token = ExpressionToken{}) const {
-                // Initialize the evaluator directly on this call's private stack space
+            // Non-const proxy (non-const owner): read/write
+            Evaluator &&operator()(const X &unit, const ExpressionToken &token = ExpressionToken{}) {
                 token.storage.emplace(parent, unit.Native);
                 unit.CheckUnit("Evaluator");
+                return std::move(*token.storage);
+            }
+            // Const proxy (const owner, e.g. Length::mm): read-only
+            ConstEvaluator &&operator()(const X &unit, const ConstExpressionToken &token = ConstExpressionToken{}) const {
+                token.storage.emplace(static_cast<const UnitBase &>(parent), unit.Native);
+                unit.CheckUnit("ConstEvaluator");
                 return std::move(*token.storage);
             }
         };
@@ -359,7 +387,8 @@ namespace DLG4::Units {
         }
 
     public:
-        Volume() { NativeValue_ = CLHEP::cm3; };
+        Volume() { NativeValue_ = GetGlobalDefault().NativeValue_; };
+//        Volume() { NativeValue_ = CLHEP::cm3; };
 
         explicit Volume(double raw, Volume u)
             : UnitBase(raw, u) {
@@ -436,6 +465,9 @@ namespace DLG4::Units {
         // This proxy wraps the casts to give us direct .Native.x() methods.'
         struct NativeVectorProxy {
             Length3Vec &parent;
+            explicit NativeVectorProxy(Length3Vec &p) : parent(p) {}
+            NativeVectorProxy(const NativeVectorProxy &) = delete;
+            NativeVectorProxy(NativeVectorProxy &&) = delete;
 
             void operator=(const G4ThreeVector &val) { parent.NativeValue_ = val; }
 
@@ -621,8 +653,7 @@ namespace DLG4::Units {
         G4double val;
 
         UnitOrValue(const UnitBase<T, NativeType> &u)
-            : val(u.Native) { u.CheckUnit("UnitOrValue"); }
-
+            : val(u.Native) { u.CheckValue("UnitOrValue"); }
         // Catch any numeric value (int, float, etc.)
         template<typename Scalar, typename = std::enable_if_t<std::is_arithmetic_v<Scalar> > >
         UnitOrValue(Scalar d)
@@ -664,16 +695,51 @@ namespace DLG4::Units {
     template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T> > >
     inline T operator+(const T &a, const T &b) {
         // Uses the protected constructor/FromNative to return a new dimensioned object
-        return T::FromNative(a.Native + b.Native);
+        return T::FromNative(static_cast<NativeType<T>>(a.Native) + static_cast<NativeType<T>>(b.Native));
     }
 
     // --- Subtraction: T - T (where T inherits from UnitTag) ---
     template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T> > >
     inline T operator-(const T &a, const T &b) {
-        return T::FromNative(a.Native - b.Native);
+        return T::FromNative(static_cast<NativeType<T>>(a.Native) - static_cast<NativeType<T>>(b.Native));
     }
 
+    // --- Same-type helpers: T is a UnitTag type, and for ordering/ratio, a scalar one ---
+    template<typename T>
+    inline constexpr bool is_scalar_unit_v =
+        std::is_base_of_v<UnitTag, T> && !std::is_base_of_v<Length3Vec, T>;
 
+    // Comparison (scalar units only; a 3-vector has no ordering)
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator<(const T &a, const T &b) {
+        return static_cast<G4double>(a.Native) < static_cast<G4double>(b.Native);
+    }
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator>(const T &a, const T &b) { return b < a; }
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator<=(const T &a, const T &b) { return !(b < a); }
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline bool operator>=(const T &a, const T &b) { return !(a < b); }
+
+    // Equality works for every unit type, including Length3Vec
+    template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T>>>
+    inline bool operator==(const T &a, const T &b) {
+        return static_cast<NativeType<T>>(a.Native) == static_cast<NativeType<T>>(b.Native);
+    }
+    template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T>>>
+    inline bool operator!=(const T &a, const T &b) { return !(a == b); }
+
+    // Unary minus
+    template<typename T, typename = std::enable_if_t<std::is_base_of_v<UnitTag, T>>>
+    inline T operator-(const T &a) {
+        return T::FromNative(-static_cast<NativeType<T>>(a.Native));
+    }
+
+    // Ratio of two like quantities is a plain number
+    template<typename T, typename = std::enable_if_t<is_scalar_unit_v<T>>>
+    inline G4double operator/(const T &a, const T &b) {
+        return static_cast<G4double>(a.Native) / static_cast<G4double>(b.Native);
+    }
     using UnitlessG4Transform3D = G4Transform3D;
 
     template<typename T, typename = void>
