@@ -81,7 +81,7 @@ Unitless doubles are things that multiply a Length to describe
  ...and that is how DLG4Units works: You can only consruct a Length from an existing Length and a double.  
  All of these are equivalent:
  ```cpp
- #include <DLG4Units.hh>
+ #include <DLG4/DLG4Units.hh>
  using DLG4::Units;
  Length x = 5.0 * Length::mm;    // No different from Geant syntax! but we used a typed unit (not double) !!
  Length z = Length( 5.0, Length::mm );  // constructor version.
@@ -166,7 +166,7 @@ but can also be abused, causing loss of type safety:
 ```
  Length x.Native =  5.0 * CLHEP::cm ;  // this IS still valid and correct, but poor form now.
  //  *******THIS COMPILES JUST FINE  BUT IS WRONG**********
- Length y.Native = ( 5.0 + x.Native ) * CLHEP::cm;    #  
+ Length y.Native = ( 5.0 + x.Native ) * CLHEP::cm;      
  ```
 In the second line, x.Native (returning a double) should represent mm, but we add it as if it is cm.  This isn't possible when adding Length types instead of doubles. 
 And this is why using CLHEP will lead to bugs.  The type safe system is only safe if you use it. Type .Native only when needed, and never use CLHEP units.
