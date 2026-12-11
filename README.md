@@ -164,10 +164,11 @@ So, through some rather intricate modern C++ r-value magic/hacking, auto deducti
 The .Native interface is necessary for interface within shared variables and Geant calls,
 but can also be abused, causing loss of type safety:
 ```
- Length x.Native =  5.0 * CLHEP::mm ;  // this IS still valid and correct, but poor form now.
+ Length x.Native =  5.0 * CLHEP::cm ;  // this IS still valid and correct, but poor form now.
  //  *******THIS COMPILES JUST FINE  BUT IS WRONG**********
- Length y.Native = ( 5.0 + x.Native ) * CLHEP::mm;  
+ Length y.Native = ( 5.0 + x.Native ) * CLHEP::cm;    #  
  ```
+In the second line, x.Native (returning a double) should represent mm, but we add it as if it is cm.  This isn't possible when adding Length types instead of doubles. 
 And this is why using CLHEP will lead to bugs.  The type safe system is only safe if you use it. Type .Native only when needed, and never use CLHEP units.
 
 ### Vectors
